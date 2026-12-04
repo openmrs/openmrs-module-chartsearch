@@ -1,0 +1,24 @@
+name: Nightly build
+
+# Keeps the nightly build that Bamboo ran (CSM-CSM, 03:00 UTC) on master and 1.x.
+# A scheduled run only starts on the default branch, so this dispatches build.yml on each branch.
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  dispatch:
+    if: github.repository_owner == 'openmrs'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        branch: [ master, 1.x ]
+    steps:
+      - name: Run build.yml on ${{ matrix.branch }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref "${{ matrix.branch }}"
